@@ -164,7 +164,7 @@ def globe(items):
 <div class=world-tools><span class=legend><span><i class=good></i>score 57 or more</span><span><i class=mid></i>44 to 56</span><span><i class=bad></i>43 or less</span><span><i class=none></i>no call</span></span>
 <span><button type=button id=zoom>Zoom on India</button> <button type=button id=recentre>Reset view</button></span></div>
 <p class='muted small'>Drag to turn the globe. Point at a dot for details; click it to open the company. Dots sit around each head office city.</p></div>
-<aside class='card side cities'><h3>Head offices</h3>{''.join(lists)}</aside></section>
+<aside class='card side cities'><details class=offices open><summary><h3>Head offices</h3></summary>{''.join(lists)}</details></aside></section>
 <script type='application/json' id=globe-data>{data}</script><script>{GLOBE_SCRIPT}</script>"""
 
 

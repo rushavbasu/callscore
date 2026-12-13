@@ -16,7 +16,7 @@ CSS = (HERE / "ui.css").read_text(encoding="utf-8")
 SCRIPT = "(() => {" + (HERE / "ui.js").read_text(encoding="utf-8") + "})();"
 # runs before the page paints, so the chosen look never flashes the other one first
 THEME = ("try{var t=localStorage.getItem('theme')}catch(e){}"
-         "document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')")
+         "document.documentElement.dataset.theme=t||'dark'")
 ICONS = {"dash": "<path d='M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z'/>",
          "method": "<path d='M5 4h14v16H5zM8 9h8M8 13h8M8 17h5' fill='none' stroke-width='2'/>",
          "upload": "<path d='M12 16V5M7 9l5-5 5 5M5 19h14' fill='none' stroke-width='2'/>"}

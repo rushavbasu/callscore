@@ -10,10 +10,10 @@ const HOME = { lon: 80, lat: 19 }, RAISE = 1.035, RAD = Math.PI / 180;
 const OFFSET = { 'Mumbai': [-0.36, 0.10], 'Pune': [-0.13, 0.22], 'Delhi NCR': [-0.17, -0.22], 'Ahmedabad': [-0.46, -0.21],
   'Bengaluru': [-0.01, 0.27], 'Chennai': [0.20, 0.20], 'Hyderabad': [0.27, 0.04], 'Kolkata': [0.22, -0.15],
   'Udaipur': [-0.25, -0.08], 'Nagpur': [0.09, -0.07], 'Kochi': [-0.17, 0.33] };
-// phones have a tall narrow map, so the clusters are arranged differently there
-const NARROW = { 'Mumbai': [-0.20, 0.09], 'Pune': [-0.17, 0.30], 'Delhi NCR': [0.06, -0.30], 'Ahmedabad': [-0.23, -0.27],
-  'Bengaluru': [0.00, 0.23], 'Chennai': [0.24, 0.14], 'Hyderabad': [0.27, 0.04], 'Kolkata': [0.22, -0.21],
-  'Udaipur': [-0.27, -0.07], 'Nagpur': [0.28, -0.07], 'Kochi': [0.24, 0.29] };
+// phones: fixed places around India (fractions of map width and height), so clusters and names never overlap
+const SLOTS = { 'Ahmedabad': [0.16, 0.10], 'Delhi NCR': [0.50, 0.125], 'Kolkata': [0.85, 0.10], 'Udaipur': [0.13, 0.29],
+  'Nagpur': [0.87, 0.29], 'Mumbai': [0.21, 0.56], 'Hyderabad': [0.86, 0.45], 'Chennai': [0.86, 0.625],
+  'Pune': [0.15, 0.825], 'Bengaluru': [0.50, 0.77], 'Kochi': [0.85, 0.825] };
 let view = { lon: still ? HOME.lon : 20, lat: still ? HOME.lat : 5 }, zoomed = false, width = 0, height = 0, radius = 0;
 
 // orthographic projection: x, y on screen and z towards the viewer (negative means the far side)
@@ -96,10 +96,11 @@ function place(c) {
     const [x, y, z] = project(city.lon, city.lat, RAISE), seen = z > 0.3;
     const members = pins.filter(p => p.dataset.city === city.name);
     const spread = spacing * Math.sqrt(city.n) + 9;
-    const [ox, oy] = (narrow ? NARROW : OFFSET)[city.name] || [0, 0];
+    const [ox, oy] = OFFSET[city.name] || [0, 0];
     const reach = zoomed ? height * 0.85 : height;
-    const px = Math.max(spread, Math.min(width - spread, x + ox * reach));
-    const py = Math.max(spread, Math.min(height - spread - 30, y + oy * reach));
+    const slot = narrow && SLOTS[city.name];
+    const px = Math.max(spread, Math.min(width - spread, slot ? slot[0] * width : x + ox * reach));
+    const py = Math.max(spread, Math.min(height - spread - 30, slot ? slot[1] * height : y + oy * reach));
     if (seen) {
       const top = y - Math.min(height * 0.2, 14 + city.n * 4.5);
       const beam = ink.createLinearGradient(x, y, x, top);
@@ -125,7 +126,8 @@ function resize() {
   const ratio = Math.min(devicePixelRatio || 1, 2);
   canvas.width = width * ratio; canvas.height = height * ratio;
   ink.setTransform(ratio, 0, 0, ratio, 0, 0);
-  radius = zoomed ? height * 1.15 : Math.min(width * 0.62, height * 0.66);
+  const narrow = width < 620;
+  radius = zoomed ? Math.min(height * 1.15, width * (narrow ? 1.3 : 2)) : Math.min(width * (narrow ? 0.72 : 0.62), height * 0.66);
   draw();
 }
 
@@ -162,8 +164,12 @@ document.getElementById('zoom').addEventListener('click', e => {
 document.getElementById('recentre').addEventListener('click', () => turnTo(zoomed ? { lon: 79, lat: 21 } : HOME));
 labels.forEach(label => label.addEventListener('click', () => {
   const list = document.querySelector(`.cities details[data-city="${label.dataset.city}"]`);
-  if (list) { list.open = true; list.scrollIntoView({ block: 'nearest' }); }
+  if (list) { list.closest('.offices').open = true; list.open = true; list.scrollIntoView({ block: 'nearest' }); }
 }));
+
+const offices = document.querySelector('.offices'), phone = matchMedia('(max-width:620px)');
+const fold = () => offices.open = !phone.matches;
+phone.addEventListener('change', fold); fold();
 
 new ResizeObserver(resize).observe(box);
 addEventListener('themechange', draw);
