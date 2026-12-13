@@ -50,10 +50,16 @@ def ring(score):
             f"<text x=60 y=66 class=big>{score}</text><text x=60 y=86 class=small>out of 100</text></svg>")
 
 
+def short_period(label):
+    """'July to September 2026' -> 'Jul-Sep 26', so that four of them fit under a narrow chart."""
+    words = label.split()
+    return f"{words[0][:3]}\u2013{words[2][:3]} {words[3][2:]}" if len(words) == 4 and words[1] == "to" else label
+
+
 def trend(points):
     """points: [(label, score)] oldest first."""
-    w, h, left, right, top, bottom = 640, 250, 36, 24, 20, 34
-    x = lambda i: left + 22 + i * (w - left - right - 44) / max(len(points) - 1, 1)
+    w, h, left, right, top, bottom = 640, 250, 48, 24, 20, 34
+    x = lambda i: left + 40 + i * (w - left - right - 80) / max(len(points) - 1, 1)
     y = lambda v: top + (100 - v) * (h - top - bottom) / 100
     grid = "".join(f"<line x1={left} x2={w - right} y1={y(v):.1f} y2={y(v):.1f} class={'base' if v == 50 else 'grid'} />"
                    f"<text x={left - 8} y={y(v) + 4:.1f} class=tick text-anchor=end>{v}</text>" for v in (0, 25, 50, 75, 100))
@@ -62,7 +68,7 @@ def trend(points):
         f"<g tabindex=0 data-tip='{e(l)}: {v} out of 100'><circle cx={x(i):.1f} cy={y(v):.1f} r=16 fill=transparent />"
         f"<circle cx={x(i):.1f} cy={y(v):.1f} r=6 class='dot {tone(v)}'/>"
         f"<text x={x(i):.1f} y={y(v) - 13:.1f} class=value>{v}</text></g>"
-        f"<text x={x(i):.1f} y={h - 10} class=tick text-anchor=middle>{e(l)}</text>" for i, (l, v) in enumerate(points))
+        f"<text x={x(i):.1f} y={h - 10} class=tick text-anchor=middle>{e(short_period(l))}</text>" for i, (l, v) in enumerate(points))
     return (f"<svg class=chart viewBox='0 0 {w} {h}' role=img aria-label='Score by quarter'>{grid}"
             f"<text x={w - right} y={y(50) - 6:.1f} class=tick text-anchor=end>typical call = 50</text>"
             f"<polyline points='{line}' class=line />{dots}</svg>")

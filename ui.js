@@ -164,6 +164,11 @@ if (live) {
   check();
 }
 
+// a price chart too wide for the screen opens on its newest end
+const newest = () => $$('.price, .race').forEach(c => { c.parentElement.scrollLeft = c.parentElement.scrollWidth; });
+newest();
+document.addEventListener('click', e => { if (e.target.closest('[data-tab]')) newest(); });
+
 applyDashboard();
 $$('[data-calculator]').forEach(calculate);
 try {

@@ -10,6 +10,10 @@ const HOME = { lon: 80, lat: 19 }, RAISE = 1.035, RAD = Math.PI / 180;
 const OFFSET = { 'Mumbai': [-0.36, 0.10], 'Pune': [-0.13, 0.22], 'Delhi NCR': [-0.17, -0.22], 'Ahmedabad': [-0.46, -0.21],
   'Bengaluru': [-0.01, 0.27], 'Chennai': [0.20, 0.20], 'Hyderabad': [0.27, 0.04], 'Kolkata': [0.22, -0.15],
   'Udaipur': [-0.25, -0.08], 'Nagpur': [0.09, -0.07], 'Kochi': [-0.17, 0.33] };
+// phones have a tall narrow map, so the clusters are arranged differently there
+const NARROW = { 'Mumbai': [-0.20, 0.09], 'Pune': [-0.17, 0.30], 'Delhi NCR': [0.06, -0.30], 'Ahmedabad': [-0.23, -0.27],
+  'Bengaluru': [0.00, 0.23], 'Chennai': [0.24, 0.14], 'Hyderabad': [0.27, 0.04], 'Kolkata': [0.22, -0.21],
+  'Udaipur': [-0.27, -0.07], 'Nagpur': [0.28, -0.07], 'Kochi': [0.24, 0.29] };
 let view = { lon: still ? HOME.lon : 20, lat: still ? HOME.lat : 5 }, zoomed = false, width = 0, height = 0, radius = 0;
 
 // orthographic projection: x, y on screen and z towards the viewer (negative means the far side)
@@ -92,9 +96,9 @@ function place(c) {
     const [x, y, z] = project(city.lon, city.lat, RAISE), seen = z > 0.3;
     const members = pins.filter(p => p.dataset.city === city.name);
     const spread = spacing * Math.sqrt(city.n) + 9;
-    const [ox, oy] = OFFSET[city.name] || [0, 0];
+    const [ox, oy] = (narrow ? NARROW : OFFSET)[city.name] || [0, 0];
     const reach = zoomed ? height * 0.85 : height;
-    const px = Math.max(spread, Math.min(width - spread, x + ox * reach * (narrow ? 0.75 : 1)));
+    const px = Math.max(spread, Math.min(width - spread, x + ox * reach));
     const py = Math.max(spread, Math.min(height - spread - 30, y + oy * reach));
     if (seen) {
       const top = y - Math.min(height * 0.2, 14 + city.n * 4.5);
@@ -110,7 +114,8 @@ function place(c) {
       pin.style.visibility = seen ? '' : 'hidden';
     });
     const label = labels.find(l => l.dataset.city === city.name);
-    label.style.transform = `translate(-50%, 0) translate(${px}px, ${py + spread + 3}px)`;
+    const half = label.offsetWidth / 2 + 3;   // keep the name inside the map
+    label.style.transform = `translate(-50%, 0) translate(${Math.max(half, Math.min(width - half, px))}px, ${py + spread + 3}px)`;
     label.style.visibility = seen ? '' : 'hidden';
   }
 }
